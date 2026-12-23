@@ -34,6 +34,10 @@ kotlin {
         }
     }
     sourceSets {
+        commonMain.dependencies {
+            // api, because StateFlow is part of what the apps see
+            api(libs.coroutines.core)
+        }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
