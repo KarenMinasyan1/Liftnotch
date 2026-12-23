@@ -1,31 +1,54 @@
-This is a Kotlin Multiplatform project targeting Android, iOS.
+# Liftnotch
 
-* [/iosApp](./iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+A strength workout logger for iOS and Android, built with Kotlin Multiplatform. It shows what you lifted last time, so you know what to lift today and can see whether you're getting stronger.
 
-* [/shared](./shared/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./shared/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./shared/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./shared/src/jvmMain/kotlin)
-    folder is the appropriate location.
+The workout logic is shared in Kotlin. The UI is native on each platform: SwiftUI on iOS and Jetpack Compose on Android.
 
-### Running the apps
+## Status
 
-Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and options:
+In development. The shared workout logic is being built first, so both apps currently show only a placeholder screen.
 
-- Android app: `./gradlew :androidApp:assembleDebug`
-- iOS app: open the [/iosApp](./iosApp) directory in Xcode and run it from there.
+**Built**
+- Workout sets for weighted and bodyweight exercises
+- Volume, estimated one-rep max and personal records
+- Shared tests that run on both platforms
 
-### Running tests
+**Planned**
+- Live workout session and rest timer
+- Offline storage and workout history
+- Workout screens in SwiftUI and Compose
+- Apple Health and Health Connect export
 
-Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
+See the [roadmap](docs/roadmap.md) for the full order and the [design](docs/design.md) for the reasoning.
 
-- Android tests: `./gradlew :shared:testAndroidHostTest`
-- iOS tests: `./gradlew :shared:iosSimulatorArm64Test`
+## Architecture
 
----
+```
+iosApp (SwiftUI)          androidApp (Compose)
+             \              /
+              shared (Kotlin)
+```
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
+| Folder | Contents |
+|---|---|
+| [`shared/src/commonMain`](shared/src/commonMain) | Models and workout logic used by both apps |
+| [`shared/src/iosMain`](shared/src/iosMain), [`shared/src/androidMain`](shared/src/androidMain) | Small platform-specific pieces, in Kotlin |
+| [`shared/src/commonTest`](shared/src/commonTest) | Tests that run on both platforms |
+| [`iosApp`](iosApp) | iOS app |
+| [`androidApp`](androidApp) | Android app |
+
+Health features will sit behind a shared `HealthStore` interface, implemented in Swift with HealthKit and in Kotlin with Health Connect. Each app passes its own implementation to the shared code, which keeps the shared logic testable without a device.
+
+## Running the apps
+
+You need Android Studio and, for iOS, a Mac with Xcode.
+
+- **Android:** open the project in Android Studio and run `androidApp`, or build it with `./gradlew :androidApp:assembleDebug`.
+- **iOS:** open `iosApp/iosApp.xcodeproj` in Xcode and run the `iosApp` scheme. Xcode builds the shared Kotlin code automatically.
+
+## Running the tests
+
+```bash
+./gradlew :shared:testAndroidHostTest       # shared tests on the JVM
+./gradlew :shared:iosSimulatorArm64Test     # shared tests on the iOS simulator
+```
