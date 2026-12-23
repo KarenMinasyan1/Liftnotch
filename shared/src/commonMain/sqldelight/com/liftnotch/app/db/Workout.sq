@@ -18,5 +18,8 @@ SELECT last_insert_rowid();
 finish:
 UPDATE workout SET finished_at = :finishedAt WHERE id = :id;
 
+delete:
+DELETE FROM workout WHERE id = ?;
+
 unfinished:
 SELECT * FROM workout WHERE finished_at IS NULL;

@@ -48,6 +48,11 @@ class WorkoutRepository internal constructor(driver: SqlDriver) {
         database.workoutQueries.finish(finishedAt = finishedAt.toEpochMilliseconds(), id = workoutId)
     }
 
+    /** Also deletes its sets. */
+    fun deleteWorkout(workoutId: Long) {
+        database.workoutQueries.delete(workoutId)
+    }
+
     /** The workout to offer for resuming after the app was closed or killed. */
     fun unfinishedWorkout(): SavedWorkout? {
         val workout = database.workoutQueries.unfinished().executeAsOneOrNull() ?: return null

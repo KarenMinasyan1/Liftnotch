@@ -1,5 +1,6 @@
 package com.liftnotch.app
 
+import com.liftnotch.app.db.LiftnotchDatabase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
@@ -9,7 +10,8 @@ import kotlin.time.Instant
 
 class WorkoutRepositoryTest {
 
-    private val repository = WorkoutRepository(createTestDriver())
+    private val driver = createTestDriver()
+    private val repository = WorkoutRepository(driver)
 
     private val monday = Instant.parse("2026-12-21T18:00:00Z")
     private val benchSet =
@@ -53,6 +55,18 @@ class WorkoutRepositoryTest {
         repository.finishWorkout(id, finishedAt = monday)
 
         assertNull(repository.unfinishedWorkout())
+    }
+
+    @Test
+    fun deletingAWorkoutAlsoDeletesItsSets() {
+        val id = repository.startWorkout(startedAt = monday, bodyWeightKg = null)
+        repository.addSet(id, benchSet)
+
+        repository.deleteWorkout(id)
+
+        assertNull(repository.unfinishedWorkout())
+        val setsLeft = LiftnotchDatabase(driver).workoutSetQueries.forWorkout(id).executeAsList()
+        assertEquals(emptyList(), setsLeft)
     }
 
     @Test

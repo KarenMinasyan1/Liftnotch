@@ -6,17 +6,36 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 class ActiveWorkoutTest {
 
     private val benchPress = Exercise(name = "Bench press", isBodyweight = false)
     private val pullUp = Exercise(name = "Pull-up", isBodyweight = true)
+    private val monday = Instant.parse("2026-12-21T18:00:00Z")
 
-    private val workout = ActiveWorkout()
+    private val driver = createTestDriver()
+    private val repository = WorkoutRepository(driver)
+    private val workout = openApp()
 
-    private fun loggedSets(): List<LoggedSet> =
-        assertIs<WorkoutState.InProgress>(workout.state.value).sets
+    /** Creating a second one on the same database is like restarting the app. */
+    private fun openApp() = ActiveWorkout(
+        repository = repository,
+        clock = object : Clock {
+            override fun now() = monday
+        },
+    )
+
+    private fun loggedSets(from: ActiveWorkout = workout): List<LoggedSet> =
+        assertIs<WorkoutState.InProgress>(from.state.value).workout.sets
+
+    private fun breakTable(name: String) {
+        driver.execute(identifier = null, sql = "ALTER TABLE $name RENAME TO broken_$name", parameters = 0)
+    }
 
     // Starting
 
@@ -27,9 +46,12 @@ class ActiveWorkoutTest {
 
     @Test
     fun startBeginsAnEmptyWorkout() {
-        workout.start(bodyWeightKg = null)
+        workout.start(bodyWeightKg = 80.0)
 
-        assertEquals(emptyList(), loggedSets())
+        val started = assertIs<WorkoutState.InProgress>(workout.state.value).workout
+        assertEquals(monday, started.startedAt)
+        assertEquals(80.0, started.bodyWeightKg)
+        assertEquals(emptyList(), started.sets)
     }
 
     @Test
@@ -99,6 +121,69 @@ class ActiveWorkoutTest {
         assertEquals(WorkoutState.Idle, workout.state.value)
     }
 
+    // Restarting the app
+
+    @Test
+    fun continuesAnUnfinishedWorkoutAfterARestart() {
+        workout.start(bodyWeightKg = 80.0)
+        workout.logSet(benchPress, weightKg = 60.0, reps = 8)
+
+        assertEquals(workout.state.value, openApp().state.value)
+        assertEquals(1, loggedSets(from = openApp()).size)
+    }
+
+    @Test
+    fun canLogMoreSetsAfterARestart() {
+        workout.start(bodyWeightKg = null)
+        workout.logSet(benchPress, weightKg = 60.0, reps = 8)
+
+        openApp().logSet(benchPress, weightKg = 70.0, reps = 3)
+
+        assertEquals(listOf(8, 3), loggedSets(from = openApp()).map { it.set.reps })
+    }
+
+    @Test
+    fun isIdleAfterARestartOnceFinishedOrDiscarded() {
+        workout.start(bodyWeightKg = null)
+        workout.logSet(benchPress, weightKg = 60.0, reps = 8)
+        workout.finish()
+        assertEquals(WorkoutState.Idle, openApp().state.value)
+
+        workout.start(bodyWeightKg = null)
+        workout.discard()
+        assertEquals(WorkoutState.Idle, openApp().state.value)
+    }
+
+    // Failing to save: the screen must not show something that isn't saved
+
+    @Test
+    fun doesNotShowASetThatCouldNotBeSaved() {
+        workout.start(bodyWeightKg = null)
+        breakTable("workout_set")
+
+        assertEquals(LogSetResult.NotSaved, workout.logSet(benchPress, weightKg = 60.0, reps = 8))
+        assertEquals(emptyList(), loggedSets())
+    }
+
+    @Test
+    fun doesNotStartAWorkoutThatCouldNotBeSaved() {
+        breakTable("workout")
+
+        assertFalse(workout.start(bodyWeightKg = null))
+        assertEquals(WorkoutState.Idle, workout.state.value)
+    }
+
+    @Test
+    fun staysInProgressWhenFinishingOrDiscardingCouldNotBeSaved() {
+        workout.start(bodyWeightKg = null)
+        workout.logSet(benchPress, weightKg = 60.0, reps = 8)
+        breakTable("workout")
+
+        assertFalse(workout.finish())
+        assertFalse(workout.discard())
+        assertEquals(1, loggedSets().size)
+    }
+
     // Ending
 
     @Test
@@ -108,7 +193,7 @@ class ActiveWorkoutTest {
 
         workout.finish()
 
-        assertEquals(1, assertIs<WorkoutState.Finished>(workout.state.value).sets.size)
+        assertEquals(1, assertIs<WorkoutState.Finished>(workout.state.value).workout.sets.size)
     }
 
     @Test
@@ -118,6 +203,7 @@ class ActiveWorkoutTest {
         workout.finish()
 
         assertEquals(WorkoutState.Idle, workout.state.value)
+        assertNull(repository.unfinishedWorkout())
     }
 
     @Test
@@ -128,6 +214,7 @@ class ActiveWorkoutTest {
         workout.discard()
 
         assertEquals(WorkoutState.Idle, workout.state.value)
+        assertNull(repository.unfinishedWorkout())
     }
 
     @Test
@@ -157,24 +244,21 @@ class ActiveWorkoutTest {
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun observersGetTheCurrentStateAndThenEachChange() = runTest {
-        val seen = mutableListOf<WorkoutState>()
+        val seen = mutableListOf<String>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            workout.state.collect { seen += it }
+            workout.state.collect { state ->
+                seen += when (state) {
+                    WorkoutState.Idle -> "idle"
+                    is WorkoutState.InProgress -> "in progress, ${state.workout.sets.size} sets"
+                    is WorkoutState.Finished -> "finished, ${state.workout.sets.size} sets"
+                }
+            }
         }
 
         workout.start(bodyWeightKg = null)
         workout.logSet(benchPress, weightKg = 60.0, reps = 8)
         workout.finish()
 
-        val set = LoggedSet(benchPress, WorkoutSet(Load.Weighted(60.0), reps = 8))
-        assertEquals(
-            listOf(
-                WorkoutState.Idle,
-                WorkoutState.InProgress(bodyWeightKg = null),
-                WorkoutState.InProgress(bodyWeightKg = null, sets = listOf(set)),
-                WorkoutState.Finished(listOf(set)),
-            ),
-            seen,
-        )
+        assertEquals(listOf("idle", "in progress, 0 sets", "in progress, 1 sets", "finished, 1 sets"), seen)
     }
 }
