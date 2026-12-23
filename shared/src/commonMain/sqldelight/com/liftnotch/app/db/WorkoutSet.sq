@@ -1,0 +1,21 @@
+CREATE TABLE workout_set (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    workout_id INTEGER NOT NULL REFERENCES workout (id) ON DELETE CASCADE,
+    exercise_id INTEGER NOT NULL REFERENCES exercise (id),
+    -- For bodyweight exercises, the weight added on top of body weight.
+    weight_kg REAL NOT NULL,
+    body_weight_kg REAL,
+    reps INTEGER NOT NULL
+);
+
+CREATE INDEX workout_set_workout ON workout_set (workout_id);
+
+insert:
+INSERT INTO workout_set (workout_id, exercise_id, weight_kg, body_weight_kg, reps) VALUES (?, ?, ?, ?, ?);
+
+forWorkout:
+SELECT exercise.name, exercise.is_bodyweight, workout_set.weight_kg, workout_set.body_weight_kg, workout_set.reps
+FROM workout_set
+JOIN exercise ON exercise.id = workout_set.exercise_id
+WHERE workout_set.workout_id = ?
+ORDER BY workout_set.id;

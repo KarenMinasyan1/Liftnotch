@@ -1,0 +1,22 @@
+-- Times are milliseconds since 1970, UTC.
+CREATE TABLE workout (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    started_at INTEGER NOT NULL,
+    finished_at INTEGER,
+    body_weight_kg REAL
+);
+
+-- At most one workout can be unfinished.
+CREATE UNIQUE INDEX one_unfinished_workout ON workout (finished_at IS NULL) WHERE finished_at IS NULL;
+
+insert:
+INSERT INTO workout (started_at, body_weight_kg) VALUES (?, ?);
+
+lastInsertedId:
+SELECT last_insert_rowid();
+
+finish:
+UPDATE workout SET finished_at = :finishedAt WHERE id = :id;
+
+unfinished:
+SELECT * FROM workout WHERE finished_at IS NULL;

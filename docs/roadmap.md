@@ -10,7 +10,7 @@ Each step adds one working piece and teaches one group of KMP ideas. A step is p
 | 2 | Models, volume, and personal records | Kotlin types, null safety, sealed types, shared tests | Built |
 | 3 | `ActiveWorkout` and `RestTimer` | Coroutines, `StateFlow`, scopes, testing time | Built |
 | 4 | `HealthStore` implemented in Swift | Swift interop, SKIE, `suspend`, errors, cancellation, memory | Built |
-| 5 | Storage and history | SQLDelight, drivers per platform, `Flow` queries | Next |
+| 5 | Storage and history | SQLDelight, drivers per platform, `Flow` queries | In progress |
 | 6 | SwiftUI screens | Using shared state from SwiftUI | |
 | 7 | HealthKit export and body weight | Platform boundary in practice | |
 | 8 | Compose screens | Compose, Android lifecycle, view models | |

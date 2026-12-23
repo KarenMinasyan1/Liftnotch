@@ -1,0 +1,13 @@
+import kotlin.Boolean;
+
+CREATE TABLE exercise (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL UNIQUE,
+    is_bodyweight INTEGER AS Boolean NOT NULL
+);
+
+insertIfNew:
+INSERT OR IGNORE INTO exercise (name, is_bodyweight) VALUES (?, ?);
+
+idByName:
+SELECT id FROM exercise WHERE name = ?;
