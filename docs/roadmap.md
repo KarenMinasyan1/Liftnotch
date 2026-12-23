@@ -8,8 +8,8 @@ Each step adds one working piece and teaches one group of KMP ideas. A step is p
 |---|---|---|---|
 | 1 | Native UI over a shared module | Modules, targets, source sets, Gradle, `expect`/`actual` | Built |
 | 2 | Models, volume, and personal records | Kotlin types, null safety, sealed types, shared tests | Built |
-| 3 | `ActiveWorkout` and `RestTimer` | Coroutines, `StateFlow`, scopes, testing time | In progress |
-| 4 | `HealthStore` implemented in Swift | Swift interop, SKIE, `suspend`, errors, cancellation, memory | |
+| 3 | `ActiveWorkout` and `RestTimer` | Coroutines, `StateFlow`, scopes, testing time | Built |
+| 4 | `HealthStore` implemented in Swift | Swift interop, SKIE, `suspend`, errors, cancellation, memory | Next |
 | 5 | Storage and history | SQLDelight, drivers per platform, `Flow` queries | |
 | 6 | SwiftUI screens | Using shared state from SwiftUI | |
 | 7 | HealthKit export and body weight | Platform boundary in practice | |

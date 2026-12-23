@@ -11,10 +11,10 @@ In development. The shared workout logic is being built first, so both apps curr
 **Built**
 - Workout sets for weighted and bodyweight exercises
 - Volume, estimated one-rep max and personal records
+- Workout session (start, log sets, finish) and rest timer
 - Shared tests that run on both platforms
 
 **Planned**
-- Live workout session and rest timer
 - Offline storage and workout history
 - Workout screens in SwiftUI and Compose
 - Apple Health and Health Connect export
