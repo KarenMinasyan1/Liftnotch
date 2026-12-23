@@ -1,5 +1,9 @@
 package com.liftnotch.app
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -146,5 +150,31 @@ class ActiveWorkoutTest {
         workout.start(bodyWeightKg = null)
 
         assertEquals(emptyList(), loggedSets())
+    }
+
+    // Observing
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun observersGetTheCurrentStateAndThenEachChange() = runTest {
+        val seen = mutableListOf<WorkoutState>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            workout.state.collect { seen += it }
+        }
+
+        workout.start(bodyWeightKg = null)
+        workout.logSet(benchPress, weightKg = 60.0, reps = 8)
+        workout.finish()
+
+        val set = LoggedSet(benchPress, WorkoutSet(Load.Weighted(60.0), reps = 8))
+        assertEquals(
+            listOf(
+                WorkoutState.Idle,
+                WorkoutState.InProgress(bodyWeightKg = null),
+                WorkoutState.InProgress(bodyWeightKg = null, sets = listOf(set)),
+                WorkoutState.Finished(listOf(set)),
+            ),
+            seen,
+        )
     }
 }
