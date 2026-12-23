@@ -2,6 +2,7 @@ package com.liftnotch.app
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
 class WorkoutSetTest {
@@ -32,5 +33,34 @@ class WorkoutSetTest {
         val set = WorkoutSet(load = Load.Bodyweight(bodyWeightKg = null), reps = 10)
 
         assertNull(set.volumeKg)
+    }
+
+    @Test
+    fun rejectsZeroReps() {
+        assertFailsWith<IllegalArgumentException> {
+            WorkoutSet(load = Load.Weighted(weightKg = 60.0), reps = 0)
+        }
+    }
+
+    @Test
+    fun rejectsNegativeWeight() {
+        assertFailsWith<IllegalArgumentException> { Load.Weighted(weightKg = -1.0) }
+    }
+
+    @Test
+    fun rejectsNegativeBodyWeight() {
+        assertFailsWith<IllegalArgumentException> { Load.Bodyweight(bodyWeightKg = -1.0) }
+    }
+
+    @Test
+    fun rejectsNegativeAddedWeight() {
+        assertFailsWith<IllegalArgumentException> {
+            Load.Bodyweight(bodyWeightKg = 80.0, addedKg = -1.0)
+        }
+    }
+
+    @Test
+    fun allowsZeroWeight() {
+        assertEquals(0.0, Load.Weighted(weightKg = 0.0).kilograms)
     }
 }
