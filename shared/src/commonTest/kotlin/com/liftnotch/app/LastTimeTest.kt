@@ -2,6 +2,7 @@ package com.liftnotch.app
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
 class LastTimeTest {
@@ -25,6 +26,13 @@ class LastTimeTest {
 
         assertEquals(listOf(set(55.0), set(57.5)), today.lastTime(benchPress, history))
         assertEquals(listOf(set(85.0)), today.lastTime(squat, history))
+    }
+
+    @Test
+    fun neverComparesAWorkoutWithItself() {
+        val sameWorkoutSlightlyLater = first.copy(startedAt = first.startedAt + 1.milliseconds)
+
+        assertEquals(emptyList(), sameWorkoutSlightlyLater.lastTime(benchPress, history = listOf(first)))
     }
 
     @Test

@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlin.time.Clock
+import kotlin.time.Instant
 
 data class Exercise(val name: String, val isBodyweight: Boolean)
 
@@ -51,7 +52,7 @@ class ActiveWorkout internal constructor(
      */
     fun start(bodyWeightKg: Double?): Boolean {
         if (current != null) return true
-        val startedAt = clock.now()
+        val startedAt = now()
 
         return save {
             val id = repository.startWorkout(startedAt, bodyWeightKg)
@@ -88,7 +89,7 @@ class ActiveWorkout internal constructor(
         if (workout.sets.isEmpty()) return discard()
 
         return save {
-            val finishedAt = clock.now()
+            val finishedAt = now()
             repository.finishWorkout(workout.id, finishedAt)
             WorkoutState.Finished(workout.copy(finishedAt = finishedAt))
         }
@@ -108,6 +109,9 @@ class ActiveWorkout internal constructor(
     fun closeFinished() {
         if (_state.value is WorkoutState.Finished) _state.value = WorkoutState.Idle
     }
+
+    /** In milliseconds, like the database, so the state in memory is exactly what was saved. */
+    private fun now(): Instant = Instant.fromEpochMilliseconds(clock.now().toEpochMilliseconds())
 
     /** Writes to the database and then shows the new state. If writing fails, nothing changes. */
     private fun save(write: () -> WorkoutState): Boolean {

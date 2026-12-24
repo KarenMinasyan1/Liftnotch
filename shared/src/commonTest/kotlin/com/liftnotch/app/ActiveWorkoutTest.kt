@@ -1,6 +1,7 @@
 package com.liftnotch.app
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -11,6 +12,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.nanoseconds
 import kotlin.time.Instant
 
 class ActiveWorkoutTest {
@@ -199,6 +201,19 @@ class ActiveWorkoutTest {
         val finished = assertIs<WorkoutState.Finished>(workout.state.value).workout
         assertEquals(1, finished.sets.size)
         assertEquals(50 * 60, finished.durationSeconds)
+    }
+
+    @Test
+    fun stateMatchesWhatWasSavedEvenWithAPreciseClock() = runTest {
+        now = monday + 123_456_789.nanoseconds
+        workout.start(bodyWeightKg = null)
+        workout.logSet(benchPress, weightKg = 60.0, reps = 8)
+        assertEquals(workout.state.value, openApp().state.value)
+
+        now += 50.minutes
+        workout.finish()
+        val finished = assertIs<WorkoutState.Finished>(workout.state.value).workout
+        assertEquals(listOf(finished), repository.history().first())
     }
 
     @Test

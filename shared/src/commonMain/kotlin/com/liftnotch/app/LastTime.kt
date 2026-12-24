@@ -6,7 +6,7 @@ package com.liftnotch.app
  */
 fun SavedWorkout.lastTime(exercise: Exercise, history: List<SavedWorkout>): List<WorkoutSet> =
     history
-        .filter { it.startedAt < startedAt }
+        .filter { it.id != id && it.startedAt < startedAt }
         .map { workout -> workout.sets.filter { it.exercise == exercise } }
         .firstOrNull { it.isNotEmpty() }
         .orEmpty()
