@@ -2,6 +2,7 @@ package com.liftnotch.app
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,7 +18,10 @@ import kotlin.time.Duration.Companion.seconds
  * It remembers when the rest ends instead of counting ticks, so it is still right after
  * the app has been suspended in the background.
  */
-class RestTimer(private val clock: Clock, private val scope: CoroutineScope) {
+class RestTimer internal constructor(private val clock: Clock, private val scope: CoroutineScope) {
+    /** Runs for as long as the app does. */
+    constructor() : this(Clock.System, MainScope())
+
     private val _remainingSeconds = MutableStateFlow(0)
     val remainingSeconds: StateFlow<Int> = _remainingSeconds.asStateFlow()
 

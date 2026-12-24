@@ -103,6 +103,11 @@ class ActiveWorkout internal constructor(
         }
     }
 
+    /** Leaves the summary of a finished workout. */
+    fun closeFinished() {
+        if (_state.value is WorkoutState.Finished) _state.value = WorkoutState.Idle
+    }
+
     /** Writes to the database and then shows the new state. If writing fails, nothing changes. */
     private fun save(write: () -> WorkoutState): Boolean {
         // Each platform's database driver has its own exception type.

@@ -239,6 +239,26 @@ class ActiveWorkoutTest {
         assertEquals(emptyList(), loggedSets())
     }
 
+    @Test
+    fun closingAFinishedWorkoutReturnsToIdle() {
+        workout.start(bodyWeightKg = null)
+        workout.logSet(benchPress, weightKg = 60.0, reps = 8)
+        workout.finish()
+
+        workout.closeFinished()
+
+        assertEquals(WorkoutState.Idle, workout.state.value)
+    }
+
+    @Test
+    fun closingDoesNotAffectAWorkoutInProgress() {
+        workout.start(bodyWeightKg = null)
+
+        workout.closeFinished()
+
+        assertIs<WorkoutState.InProgress>(workout.state.value)
+    }
+
     // Observing
 
     @OptIn(ExperimentalCoroutinesApi::class)
