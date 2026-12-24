@@ -6,17 +6,19 @@ The workout logic is shared in Kotlin. The UI is native on each platform: SwiftU
 
 ## Status
 
-In development. The shared workout logic is being built first, so both apps currently show only a placeholder screen.
+In development. The iOS app can log a workout from start to finish. The Android app still shows a placeholder screen.
 
 **Built**
 - Workout sets for weighted and bodyweight exercises
 - Volume, estimated one-rep max and personal records
 - Workout session (start, log sets, finish) and rest timer
+- On-device storage: every set is saved when logged, and an unfinished workout resumes after a restart
+- iOS workout screens in SwiftUI
 - Shared tests that run on both platforms
 
 **Planned**
-- Offline storage and workout history
-- Workout screens in SwiftUI and Compose
+- Workout history
+- Android workout screens in Compose
 - Apple Health and Health Connect export
 
 See the [roadmap](docs/roadmap.md) for the full order and the [design](docs/design.md) for the reasoning.
