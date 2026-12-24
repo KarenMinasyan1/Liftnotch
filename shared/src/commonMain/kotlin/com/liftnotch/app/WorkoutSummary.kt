@@ -8,12 +8,16 @@ data class ExerciseSummary(
     val volumeChangeKg: Double? = null,
 )
 
-data class WorkoutSummary(val totalVolumeKg: Double, val exercises: List<ExerciseSummary>)
+data class WorkoutSummary(
+    /** Null if it isn't known for any set, because 0 would mean nothing was lifted. */
+    val totalVolumeKg: Double?,
+    val exercises: List<ExerciseSummary>,
+)
 
 /** The workout so far, grouped by exercise. Exercises are in the order they were first done. */
 fun SavedWorkout.summary(history: List<SavedWorkout>): WorkoutSummary =
     WorkoutSummary(
-        totalVolumeKg = sets.map { it.set }.totalVolumeKg(),
+        totalVolumeKg = sets.map { it.set }.filter { it.volumeKg != null }.ifEmpty { null }?.totalVolumeKg(),
         exercises = sets
             .groupBy({ it.exercise }, { it.set })
             .map { (exercise, sets) ->

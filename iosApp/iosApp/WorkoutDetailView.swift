@@ -30,7 +30,7 @@ struct WorkoutResults: View {
             HStack(alignment: .top, spacing: 12) {
                 Stat(title: "Duration") { Text(workout.durationText) }
                 Stat(title: "Sets") { Text(workout.sets.count, format: .number) }
-                Stat(title: "Volume") { Text(summary.totalVolumeKg.kilogramsText) }
+                Stat(title: "Volume") { Text(summary.totalVolumeKg?.doubleValue.kilogramsText ?? "–") }
             }
             .card()
 
@@ -56,6 +56,10 @@ private struct ExerciseResults: View {
                     // An estimate, so decimals would look more exact than it is
                     Stat(title: "Could lift once") { Text("About \(records.bestOneRepMaxKg.rounded().kilogramsText)") }
                 }
+            } else {
+                Text("Add your body weight in the Health app, and allow Liftnotch to read it, to see more here.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
             }
             if let change = item.volumeChangeKg?.doubleValue {
                 Label {

@@ -47,12 +47,12 @@ class WorkoutSummaryTest {
     }
 
     @Test
-    fun hasNoRecordsWhenBodyWeightIsUnknown() {
+    fun volumeAndRecordsAreUnknownWhenBodyWeightIsUnknown() {
         val pullUps = WorkoutSet(Load.Bodyweight(bodyWeightKg = null), reps = 10)
 
         val summary = workout(LoggedSet(pullUp, pullUps)).summary(history = emptyList())
 
-        assertEquals(WorkoutSummary(0.0, listOf(ExerciseSummary(pullUp, listOf(pullUps), records = null))), summary)
+        assertEquals(WorkoutSummary(totalVolumeKg = null, listOf(ExerciseSummary(pullUp, listOf(pullUps), records = null))), summary)
     }
 
     @Test
