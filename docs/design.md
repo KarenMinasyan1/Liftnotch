@@ -1,7 +1,7 @@
 # Liftnotch: Design
 
 Date: 2026-12-23
-Status: in progress, revised as we learn. Steps are tracked in `docs/roadmap.md`.
+Status: version 1 is built. The steps are in `docs/roadmap.md`.
 
 ## 1. Product
 
@@ -30,6 +30,7 @@ Status: in progress, revised as we learn. Steps are tracked in `docs/roadmap.md`
 - Start, resume, finish, and discard a workout
 - Built-in exercise list, plus custom exercises
 - Sets with weight and reps; weighted and bodyweight exercises
+- Remove a set that was logged by mistake
 - "Last time" values for each exercise
 - In-app rest timer
 - History, workout volume, and personal records
@@ -52,7 +53,7 @@ Native UI over a shared Kotlin module.
 
 Dependencies are passed through constructors. There is no DI framework in v1.
 
-**Main libraries:** coroutines, kotlinx-datetime, SQLDelight, SKIE.
+**Main libraries:** coroutines, SQLDelight, SKIE.
 
 **Versions:** Kotlin 2.5.0 with SKIE 0.10.17 or later. Upgrade Kotlin only once SKIE supports the new version. Android's minimum SDK is 26, which the Health Connect client requires.
 
@@ -78,7 +79,7 @@ Dependencies are passed through constructors. There is no DI framework in v1.
 interface HealthStore {
     suspend fun availability(): HealthAvailability
     suspend fun latestBodyWeight(): BodyWeightResult
-    suspend fun export(workout: FinishedWorkout): ExportResult
+    suspend fun export(workout: SavedWorkout): ExportResult
 }
 ```
 
@@ -102,9 +103,9 @@ Tables: `exercise`, `workout`, `workout_set`.
 
 **Flow:** UI action -> `ActiveWorkout` -> `WorkoutRepository` -> database -> `Flow` -> UI.
 
-Each set is written when logged. On launch, an unfinished workout is offered for resuming.
+Each set is written when logged. On launch, an unfinished workout continues where it left off.
 
-The local database is the source of truth. Health stores are export targets because their models differ: Health Connect can hold segments with rep counts, while HealthKit workouts have no direct equivalent.
+The local database is the source of truth. Health stores are export targets because their models differ: Health Connect can hold segments with rep counts, while HealthKit workouts have no direct equivalent. Both apps export only the workout with its start and end, because segments need a time for every set, which is not recorded.
 
 ## 6. Error handling
 

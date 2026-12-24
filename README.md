@@ -4,24 +4,18 @@ A strength workout logger for iOS and Android, built with Kotlin Multiplatform. 
 
 The workout logic is shared in Kotlin. The UI is native on each platform: SwiftUI on iOS and Jetpack Compose on Android.
 
-## Status
+## Features
 
-In development. The iOS app can log a workout from start to finish. The Android app still shows a placeholder screen.
+- Log sets for weighted and bodyweight exercises in a couple of taps, with the next set already filled in
+- See what you lifted last time while logging, and a comparison afterwards
+- Rest timer that stays correct while the app is in the background
+- Volume, heaviest lift and estimated one-rep max
+- Add your own exercises
+- Every set is saved on the device when it is logged, and an unfinished workout resumes after a restart
+- Apple Health and Health Connect: reads your body weight, and saves finished workouts without duplicates
+- No account and no server
 
-**Built**
-- Workout sets for weighted and bodyweight exercises
-- Volume, estimated one-rep max and personal records
-- Workout session (start, log sets, finish) and rest timer
-- On-device storage: every set is saved when logged, and an unfinished workout resumes after a restart
-- Workout history, with "last time" values while logging and a comparison afterwards
-- iOS app in SwiftUI, connected to Apple Health: reads body weight, saves finished workouts
-- Shared tests that run on both platforms
-
-**Planned**
-- Android workout screens in Compose
-- Health Connect on Android
-
-See the [roadmap](docs/roadmap.md) for the full order and the [design](docs/design.md) for the reasoning.
+The [design](docs/design.md) explains the reasoning, and the [roadmap](docs/roadmap.md) shows the order it was built in.
 
 ## Architecture
 
@@ -34,12 +28,12 @@ iosApp (SwiftUI)          androidApp (Compose)
 | Folder | Contents |
 |---|---|
 | [`shared/src/commonMain`](shared/src/commonMain) | Models and workout logic used by both apps |
-| [`shared/src/iosMain`](shared/src/iosMain), [`shared/src/androidMain`](shared/src/androidMain) | Small platform-specific pieces, in Kotlin |
+| [`shared/src/iosMain`](shared/src/iosMain), [`shared/src/androidMain`](shared/src/androidMain) | Database drivers, the only platform-specific Kotlin |
 | [`shared/src/commonTest`](shared/src/commonTest) | Tests that run on both platforms |
 | [`iosApp`](iosApp) | iOS app |
 | [`androidApp`](androidApp) | Android app |
 
-Health features will sit behind a shared `HealthStore` interface, implemented in Swift with HealthKit and in Kotlin with Health Connect. Each app passes its own implementation to the shared code, which keeps the shared logic testable without a device.
+Health features sit behind a shared `HealthStore` interface, implemented in Swift with HealthKit and in Kotlin with Health Connect. Each app passes its own implementation to the shared code, which keeps the shared logic testable without a device.
 
 ## Running the apps
 
@@ -51,6 +45,8 @@ You need Android Studio and, for iOS, a Mac with Xcode.
 ## Running the tests
 
 ```bash
-./gradlew :shared:testAndroidHostTest       # shared tests on the JVM
-./gradlew :shared:iosSimulatorArm64Test     # shared tests on the iOS simulator
+./gradlew :shared:testAndroidHostTest        # shared tests on the JVM
+./gradlew :shared:iosSimulatorArm64Test      # shared tests on the iOS simulator
+./gradlew :shared:connectedAndroidDeviceTest # shared tests on a connected Android device or emulator
+./gradlew :androidApp:testDebugUnitTest      # tests of the Android app
 ```
