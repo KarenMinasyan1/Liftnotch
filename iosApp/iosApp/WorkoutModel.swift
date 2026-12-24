@@ -6,14 +6,14 @@ import Shared
 @MainActor
 @Observable
 final class WorkoutModel {
-    /// Seconds to rest after each set.
-    static let restLength = 90
-
     private(set) var state: any WorkoutState
     private(set) var restSeconds = 0
     /// Finished workouts, newest first.
     private(set) var history: [SavedWorkout] = []
-    var errorMessage: String?
+    private(set) var hasLoadedHistory = false
+    /// The built-in exercises and the user's own.
+    private(set) var exercises: [Exercise] = ExerciseCatalog.shared.exercises
+    var errorMessage: LocalizedStringResource?
 
     private let repository: WorkoutRepository
     private let workout: ActiveWorkout
@@ -47,6 +47,13 @@ final class WorkoutModel {
     func observeHistory() async {
         for await history in repository.history() {
             self.history = history
+            hasLoadedHistory = true
+        }
+    }
+
+    func observeExercises() async {
+        for await exercises in repository.exercises() {
+            self.exercises = exercises
         }
     }
 
@@ -67,7 +74,7 @@ final class WorkoutModel {
     func logSet(_ exercise: Exercise, weightKg: Double, reps: Int32) -> Bool {
         switch onEnum(of: workout.logSet(exercise: exercise, weightKg: weightKg, reps: reps)) {
         case .logged:
-            restTimer.start(seconds: Int32(Self.restLength))
+            restTimer.start(seconds: REST_SECONDS)
             return true
         case .invalidReps:
             errorMessage = "Enter at least 1 rep."
@@ -79,6 +86,17 @@ final class WorkoutModel {
             errorMessage = "Start a workout first."
         }
         return false
+    }
+
+    /// `index` counts only the sets of `exercise`.
+    func removeSet(_ exercise: Exercise, at index: Int) {
+        if !workout.removeSet(exercise: exercise, index: Int32(index)) {
+            errorMessage = "The set couldn't be removed. Please try again."
+        }
+    }
+
+    func addExercise(name: String, isBodyweight: Bool) -> AddExerciseResult {
+        repository.addExercise(name: name, isBodyweight: isBodyweight)
     }
 
     func skipRest() {

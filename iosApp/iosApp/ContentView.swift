@@ -18,6 +18,7 @@ struct ContentView: View {
         .task { await model.observeWorkout() }
         .task { await model.observeRest() }
         .task { await model.observeHistory() }
+        .task { await model.observeExercises() }
         .task { await model.exportPending() }
         .alert(
             "That didn't work",
@@ -28,7 +29,7 @@ struct ContentView: View {
         ) {
             Button("OK") {}
         } message: {
-            Text(model.errorMessage ?? "")
+            if let message = model.errorMessage { Text(message) }
         }
     }
 }

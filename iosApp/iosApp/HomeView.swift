@@ -7,7 +7,9 @@ struct HomeView: View {
 
     var body: some View {
         Group {
-            if model.history.isEmpty {
+            if !model.hasLoadedHistory {
+                Color.clear
+            } else if model.history.isEmpty {
                 Welcome()
             } else {
                 ScrollView {

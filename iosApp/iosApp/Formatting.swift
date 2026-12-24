@@ -23,9 +23,9 @@ extension SavedWorkout {
     }
 }
 
-extension WorkoutSet {
-    var loadText: String {
-        switch onEnum(of: load) {
+extension Load {
+    var text: String {
+        switch onEnum(of: self) {
         case .weighted(let load):
             load.weightKg.kilogramsText
         case .bodyweight(let load):
@@ -35,16 +35,10 @@ extension WorkoutSet {
 }
 
 extension [WorkoutSet] {
-    /// Sets with the same weight are grouped: "60 kg × 8, 8, 7 · 65 kg × 5".
+    /// For example "60 kg × 8, 8, 7 · 65 kg × 5".
     var shortText: String {
-        var groups: [(load: String, reps: [String])] = []
-        for set in self {
-            if groups.last?.load == set.loadText {
-                groups[groups.count - 1].reps.append(set.reps.formatted())
-            } else {
-                groups.append((set.loadText, [set.reps.formatted()]))
-            }
-        }
-        return groups.map { "\($0.load) × \($0.reps.joined(separator: ", "))" }.joined(separator: " · ")
+        SetGroupKt.groupedByLoad(self)
+            .map { group in "\(group.load.text) × \(group.reps.map { $0.intValue.formatted() }.joined(separator: ", "))" }
+            .joined(separator: " · ")
     }
 }

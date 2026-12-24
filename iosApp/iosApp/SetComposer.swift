@@ -77,20 +77,16 @@ struct SetComposer: View {
                 .fill(Color(.secondarySystemGroupedBackground))
                 .shadow(color: .black.opacity(0.12), radius: 16, y: -2)
                 .ignoresSafeArea(edges: .bottom)
+                // The number keyboard has no key to close it
+                .onTapGesture { focusedField = nil }
         }
         .animation(.snappy, value: model.restSeconds > 0)
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("Done") { focusedField = nil }
-            }
-        }
         .onChange(of: model.history.count) {
             // After a restart the history arrives a moment later than the workout
             if workout.sets.isEmpty { choose(exercise) }
         }
         .sheet(isPresented: $isChoosingExercise) {
-            ExercisePicker(selected: exercise, onSelect: choose)
+            ExercisePicker(model: model, selected: exercise, onSelect: choose)
         }
     }
 
@@ -118,7 +114,7 @@ private struct RestBanner: View {
             ZStack {
                 Circle().stroke(.tint.opacity(0.2), lineWidth: 5)
                 Circle()
-                    .trim(from: 0, to: Double(secondsLeft) / Double(WorkoutModel.restLength))
+                    .trim(from: 0, to: Double(secondsLeft) / Double(REST_SECONDS))
                     .stroke(.tint, style: StrokeStyle(lineWidth: 5, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                     .animation(.linear(duration: 1), value: secondsLeft)
