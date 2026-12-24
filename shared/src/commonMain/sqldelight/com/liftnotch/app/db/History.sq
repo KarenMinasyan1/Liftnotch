@@ -5,6 +5,7 @@ SELECT
     workout.started_at,
     workout.finished_at,
     workout.body_weight_kg AS workout_body_weight_kg,
+    workout.is_exported,
     exercise.name,
     exercise.is_bodyweight,
     workout_set.weight_kg,

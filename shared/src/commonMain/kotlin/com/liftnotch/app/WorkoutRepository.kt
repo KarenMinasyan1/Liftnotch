@@ -19,7 +19,16 @@ data class SavedWorkout(
     val finishedAt: Instant? = null,
     val bodyWeightKg: Double?,
     val sets: List<LoggedSet>,
+    /** Whether the workout is in the phone's health app. */
+    val isExported: Boolean = false,
 )
+
+/**
+ * Identifies this workout in the phone's health app. Built from the start time and not from the
+ * database id, because ids start at 1 again after reinstalling, while the health app keeps old workouts.
+ */
+val SavedWorkout.exportId: String
+    get() = "workout-${startedAt.toEpochMilliseconds()}"
 
 val SavedWorkout.durationSeconds: Long?
     get() = finishedAt?.let { (it - startedAt).inWholeSeconds }
@@ -65,6 +74,10 @@ class WorkoutRepository internal constructor(
         database.workoutQueries.finish(finishedAt = finishedAt.toEpochMilliseconds(), id = workoutId)
     }
 
+    fun markExported(workoutId: Long) {
+        database.workoutQueries.markExported(workoutId)
+    }
+
     /** Also deletes its sets. */
     fun deleteWorkout(workoutId: Long) {
         database.workoutQueries.delete(workoutId)
@@ -96,6 +109,7 @@ class WorkoutRepository internal constructor(
             startedAt = Instant.fromEpochMilliseconds(workout.started_at),
             finishedAt = Instant.fromEpochMilliseconds(workout.finished_at),
             bodyWeightKg = workout.workout_body_weight_kg,
+            isExported = workout.is_exported,
             sets = rows.map { toLoggedSet(it.name, it.is_bodyweight, it.weight_kg, it.body_weight_kg, it.reps) },
         )
     }

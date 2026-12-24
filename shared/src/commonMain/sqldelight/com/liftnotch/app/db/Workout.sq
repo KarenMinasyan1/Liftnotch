@@ -1,9 +1,13 @@
+import kotlin.Boolean;
+
 -- Times are milliseconds since 1970, UTC.
 CREATE TABLE workout (
     id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     started_at INTEGER NOT NULL,
     finished_at INTEGER,
-    body_weight_kg REAL
+    body_weight_kg REAL,
+    -- Whether the workout is in the phone's health app.
+    is_exported INTEGER AS Boolean NOT NULL DEFAULT 0
 );
 
 -- At most one workout can be unfinished.
@@ -17,6 +21,9 @@ SELECT last_insert_rowid();
 
 finish:
 UPDATE workout SET finished_at = :finishedAt WHERE id = :id;
+
+markExported:
+UPDATE workout SET is_exported = 1 WHERE id = ?;
 
 delete:
 DELETE FROM workout WHERE id = ?;

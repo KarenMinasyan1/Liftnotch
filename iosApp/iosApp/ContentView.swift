@@ -18,6 +18,7 @@ struct ContentView: View {
         .task { await model.observeWorkout() }
         .task { await model.observeRest() }
         .task { await model.observeHistory() }
+        .task { await model.exportPending() }
         .alert(
             "That didn't work",
             isPresented: Binding(

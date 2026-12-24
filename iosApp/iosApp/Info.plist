@@ -6,5 +6,7 @@
 	<true/>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Your body weight is used to calculate the volume of exercises like pull-ups.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Finished workouts are saved to Apple Health, next to your other activity.</string>
 </dict>
 </plist>

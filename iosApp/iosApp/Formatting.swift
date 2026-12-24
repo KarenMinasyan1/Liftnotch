@@ -12,6 +12,10 @@ extension SavedWorkout {
         Date(timeIntervalSince1970: Double(startedAt.toEpochMilliseconds()) / 1000)
     }
 
+    var endDate: Date? {
+        finishedAt.map { Date(timeIntervalSince1970: Double($0.toEpochMilliseconds()) / 1000) }
+    }
+
     var durationText: String {
         let seconds = durationSeconds?.int64Value ?? 0
         let units: Set<Duration.UnitsFormatStyle.Unit> = seconds < 60 ? [.seconds] : [.hours, .minutes]

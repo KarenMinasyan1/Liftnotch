@@ -23,6 +23,11 @@ struct WorkoutResults: View {
     let workout: SavedWorkout
     let history: [SavedWorkout]
 
+    /// The history is updated when the export finishes, while `workout` stays as it was.
+    private var isInAppleHealth: Bool {
+        history.first { $0.id == workout.id }?.isExported ?? workout.isExported
+    }
+
     var body: some View {
         let summary = workout.summary(history: history)
 
@@ -37,6 +42,14 @@ struct WorkoutResults: View {
             ForEach(summary.exercises, id: \.exercise.name) { item in
                 ExerciseResults(item: item)
             }
+
+            Label(
+                isInAppleHealth ? "Saved to Apple Health" : "Not in Apple Health",
+                systemImage: isInAppleHealth ? "heart.fill" : "heart.slash"
+            )
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .padding(.top, 4)
         }
     }
 }

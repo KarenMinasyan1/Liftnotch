@@ -19,12 +19,14 @@ final class WorkoutModel {
     private let workout: ActiveWorkout
     private let restTimer: RestTimer
     private let healthStore: HealthKitStore
+    private let exporter: WorkoutExporter
 
     init(repository: WorkoutRepository, restTimer: RestTimer, healthStore: HealthKitStore) {
         self.repository = repository
         workout = ActiveWorkout(repository: repository)
         self.restTimer = restTimer
         self.healthStore = healthStore
+        exporter = WorkoutExporter(repository: repository, healthStore: healthStore)
         state = workout.state.value
     }
 
@@ -46,6 +48,11 @@ final class WorkoutModel {
         for await history in repository.history() {
             self.history = history
         }
+    }
+
+    /// Copies finished workouts to Apple Health, including any that failed before.
+    func exportPending() async {
+        try? await exporter.exportPending()
     }
 
     func start() async {
@@ -81,6 +88,7 @@ final class WorkoutModel {
     func finish() {
         if workout.finish() {
             restTimer.stop()
+            Task { await exportPending() }
         } else {
             errorMessage = "The workout couldn't be finished. Please try again."
         }

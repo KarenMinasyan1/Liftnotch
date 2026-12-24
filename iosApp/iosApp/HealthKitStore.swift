@@ -12,7 +12,30 @@ final class HealthKitStore: HealthStore {
     /// We never learn whether reading was allowed: HealthKit keeps that private.
     func requestPermission() async {
         guard HKHealthStore.isHealthDataAvailable() else { return }
-        try? await store.requestAuthorization(toShare: [], read: [bodyMass])
+        try? await store.requestAuthorization(toShare: [.workoutType()], read: [bodyMass])
+    }
+
+    func __export(workout: SavedWorkout) async throws -> ExportResult {
+        // Unlike reading, HealthKit does tell us whether we may write
+        guard store.authorizationStatus(for: .workoutType()) == .sharingAuthorized else { return .notPermitted }
+        guard let endDate = workout.endDate else { return .failed }
+
+        let configuration = HKWorkoutConfiguration()
+        configuration.activityType = .traditionalStrengthTraining
+        let builder = HKWorkoutBuilder(healthStore: store, configuration: configuration, device: .local())
+        do {
+            try await builder.beginCollection(at: workout.startDate)
+            // Saving the same identifier again doesn't create a second workout
+            try await builder.addMetadata([
+                HKMetadataKeySyncIdentifier: workout.exportId,
+                HKMetadataKeySyncVersion: 1,
+            ])
+            try await builder.endCollection(at: endDate)
+            try await builder.finishWorkout()
+            return .exported
+        } catch {
+            return .failed
+        }
     }
 
     func __availability() async throws -> HealthAvailability {

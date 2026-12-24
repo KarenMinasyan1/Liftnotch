@@ -12,6 +12,6 @@ Each step adds one working piece and teaches one group of KMP ideas. A step is p
 | 4 | `HealthStore` implemented in Swift | Swift interop, SKIE, `suspend`, errors, cancellation, memory | Built |
 | 5 | Storage and history | SQLDelight, drivers per platform, `Flow` queries | Built |
 | 6 | SwiftUI screens | Using shared state from SwiftUI | Built |
-| 7 | HealthKit export and body weight | Platform boundary in practice | In progress |
-| 8 | Compose screens | Compose, Android lifecycle, view models | |
+| 7 | HealthKit export and body weight | Platform boundary in practice | Built |
+| 8 | Compose screens | Compose, Android lifecycle, view models | Next |
 | 9 | Health Connect export and body weight | Android permissions, comparing both health stores | |

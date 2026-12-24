@@ -62,7 +62,7 @@ Dependencies are passed through constructors. There is no DI framework in v1.
 - **`RestTimer`**: stores an end timestamp and derives the remaining time from an injected clock, so it stays correct after backgrounding.
 - **`WorkoutStats`**: pure functions for volume and personal records.
 - **`WorkoutRepository`**: the only access point to the database. Queries are exposed as `Flow`.
-- **`WorkoutExporter`**: exports finished workouts and records the export status.
+- **`WorkoutExporter`**: exports finished workouts and records which ones are done.
 - **`HealthStore`**: the platform boundary.
 
 ### Calculation rules
@@ -98,7 +98,7 @@ Tables: `exercise`, `workout`, `workout_set`.
 
 - Weights are stored in kilograms and times as UTC instants.
 - `workout.finished_at` is null while a workout is in progress. At most one such row may exist.
-- `workout.export_status` is `NotExported`, `Exported`, or `Failed`.
+- `workout.is_exported` says whether the workout is in the health app.
 
 **Flow:** UI action -> `ActiveWorkout` -> `WorkoutRepository` -> database -> `Flow` -> UI.
 
@@ -109,8 +109,8 @@ The local database is the source of truth. Health stores are export targets beca
 ## 6. Error handling
 
 - Finishing a workout never depends on export. It is saved locally first, then exported.
-- A failed or unpermitted export shows a retry action on the workout.
-- Exports carry the workout's stable ID (HealthKit sync identifier, Health Connect client record ID), so a retry does not create duplicates.
+- Workouts that are not exported yet are tried again after the next workout and when the app starts.
+- Exports carry a stable ID made from the workout's start time (HealthKit sync identifier, Health Connect client record ID), so a retry does not create duplicates.
 - Expected failures cross the Swift boundary as result types, not exceptions.
 - When the health store is unavailable, health features are hidden and everything else works.
 - Reps must be at least 1, and weight cannot be negative.

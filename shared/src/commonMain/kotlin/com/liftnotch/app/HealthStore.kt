@@ -4,9 +4,14 @@ package com.liftnotch.app
 interface HealthStore {
     suspend fun availability(): HealthAvailability
     suspend fun latestBodyWeight(): BodyWeightResult
+
+    /** Exporting the same [SavedWorkout.exportId] again must not create a duplicate. */
+    suspend fun export(workout: SavedWorkout): ExportResult
 }
 
 enum class HealthAvailability { Available, NeedsUpdate, Unavailable }
+
+enum class ExportResult { Exported, NotPermitted, Failed }
 
 sealed interface BodyWeightResult {
     data class Found(val kilograms: Double) : BodyWeightResult

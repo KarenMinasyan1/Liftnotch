@@ -1,0 +1,3 @@
+import kotlin.Boolean;
+
+ALTER TABLE workout ADD COLUMN is_exported INTEGER AS Boolean NOT NULL DEFAULT 0;
