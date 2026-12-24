@@ -70,6 +70,11 @@ class WorkoutRepository internal constructor(
         }
     }
 
+    /** [position] counts from 0, in the order the sets were logged. */
+    fun removeSet(workoutId: Long, position: Int) {
+        database.workoutSetQueries.deleteAt(workoutId = workoutId, position = position.toLong())
+    }
+
     fun finishWorkout(workoutId: Long, finishedAt: Instant) {
         database.workoutQueries.finish(finishedAt = finishedAt.toEpochMilliseconds(), id = workoutId)
     }
@@ -101,6 +106,35 @@ class WorkoutRepository internal constructor(
             .mapToList(readDispatcher)
             .map { rows -> rows.groupBy { it.workout_id }.values.map(::toWorkout) }
             .flowOn(readDispatcher)
+
+    /** The built-in exercises and the user's own, by name. Emits a new list when one is added. */
+    fun exercises(): Flow<List<Exercise>> =
+        database.exerciseQueries.all(::Exercise)
+            .asFlow()
+            .mapToList(readDispatcher)
+            .map(::withBuiltIn)
+            .flowOn(readDispatcher)
+
+    fun addExercise(name: String, isBodyweight: Boolean): AddExerciseResult {
+        val exercise = Exercise(name.trim(), isBodyweight)
+        if (exercise.name.isEmpty()) return AddExerciseResult.MissingName
+
+        // Each platform's database driver has its own exception type.
+        return try {
+            val existing = withBuiltIn(database.exerciseQueries.all(::Exercise).executeAsList())
+                .firstOrNull { it.name.equals(exercise.name, ignoreCase = true) }
+            if (existing != null) return AddExerciseResult.AlreadyExists(existing)
+
+            database.exerciseQueries.insertIfNew(exercise.name, exercise.isBodyweight)
+            AddExerciseResult.Added(exercise)
+        } catch (e: Exception) {
+            AddExerciseResult.NotSaved
+        }
+    }
+
+    /** Built-in exercises are also in the database once they have been used. */
+    private fun withBuiltIn(saved: List<Exercise>): List<Exercise> =
+        (ExerciseCatalog.exercises + saved).distinctBy { it.name }.sortedBy { it.name.lowercase() }
 
     private fun toWorkout(rows: List<FinishedSets>): SavedWorkout {
         val workout = rows.first()

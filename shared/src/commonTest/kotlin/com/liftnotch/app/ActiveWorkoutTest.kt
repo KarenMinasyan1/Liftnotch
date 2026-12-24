@@ -10,6 +10,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.nanoseconds
@@ -123,6 +124,56 @@ class ActiveWorkoutTest {
     fun cannotLogASetWithoutAWorkout() {
         assertEquals(LogSetResult.NoActiveWorkout, workout.logSet(benchPress, weightKg = 60.0, reps = 8))
         assertEquals(WorkoutState.Idle, workout.state.value)
+    }
+
+    // Removing sets
+
+    /** Bench press 60 × 8, pull-up × 10, bench press 70 × 3. */
+    private fun logThreeSets() {
+        workout.start(bodyWeightKg = null)
+        workout.logSet(benchPress, weightKg = 60.0, reps = 8)
+        workout.logSet(pullUp, weightKg = 0.0, reps = 10)
+        workout.logSet(benchPress, weightKg = 70.0, reps = 3)
+    }
+
+    @Test
+    fun removesOneSetOfAnExercise() {
+        logThreeSets()
+
+        assertTrue(workout.removeSet(benchPress, index = 1))
+
+        assertEquals(listOf(8, 10), loggedSets().map { it.set.reps })
+        assertEquals(workout.state.value, openApp().state.value)
+    }
+
+    @Test
+    fun removingTheFirstSetKeepsTheOthersInOrder() {
+        logThreeSets()
+
+        assertTrue(workout.removeSet(benchPress, index = 0))
+
+        assertEquals(listOf(10, 3), loggedSets().map { it.set.reps })
+        assertEquals(workout.state.value, openApp().state.value)
+    }
+
+    @Test
+    fun removingASetThatDoesNotExistChangesNothing() {
+        logThreeSets()
+
+        assertTrue(workout.removeSet(pullUp, index = 1))
+        assertTrue(workout.removeSet(pullUp, index = -1))
+
+        assertEquals(3, loggedSets().size)
+    }
+
+    @Test
+    fun keepsASetThatCouldNotBeRemoved() {
+        logThreeSets()
+        breakTable("workout_set")
+
+        assertFalse(workout.removeSet(benchPress, index = 0))
+
+        assertEquals(3, loggedSets().size)
     }
 
     // Restarting the app

@@ -9,5 +9,8 @@ CREATE TABLE exercise (
 insertIfNew:
 INSERT OR IGNORE INTO exercise (name, is_bodyweight) VALUES (?, ?);
 
+all:
+SELECT name, is_bodyweight FROM exercise;
+
 idByName:
 SELECT id FROM exercise WHERE name = ?;

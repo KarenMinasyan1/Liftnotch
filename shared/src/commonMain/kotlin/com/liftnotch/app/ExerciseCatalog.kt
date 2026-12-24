@@ -1,5 +1,14 @@
 package com.liftnotch.app
 
+sealed interface AddExerciseResult {
+    data class Added(val exercise: Exercise) : AddExerciseResult
+    data object MissingName : AddExerciseResult
+
+    /** Has the exercise that already uses this name. Upper and lower case count as the same. */
+    data class AlreadyExists(val exercise: Exercise) : AddExerciseResult
+    data object NotSaved : AddExerciseResult
+}
+
 /** The exercises that come with the app. */
 object ExerciseCatalog {
     val exercises: List<Exercise> = listOf(

@@ -12,6 +12,9 @@ import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
+/** How long to rest after each set. */
+const val REST_SECONDS = 90
+
 /**
  * Counts down the rest between sets. Call it from the main thread.
  *

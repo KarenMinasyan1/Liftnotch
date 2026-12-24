@@ -81,6 +81,20 @@ class ActiveWorkout internal constructor(
     }
 
     /**
+     * Removes a set that was logged by mistake. [index] counts only the sets of [exercise], from 0.
+     * Returns false if the change could not be saved.
+     */
+    fun removeSet(exercise: Exercise, index: Int): Boolean {
+        val workout = current ?: return true
+        val position = workout.sets.indices.filter { workout.sets[it].exercise == exercise }.getOrNull(index) ?: return true
+
+        return save {
+            repository.removeSet(workout.id, position)
+            WorkoutState.InProgress(workout.copy(sets = workout.sets.filterIndexed { i, _ -> i != position }))
+        }
+    }
+
+    /**
      * A workout without sets isn't worth keeping, so it is discarded.
      * Returns false if the change could not be saved.
      */
