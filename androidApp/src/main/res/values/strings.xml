@@ -80,6 +80,19 @@
     <string name="less_volume">%s less volume than last time</string>
     <string name="body_weight_unknown">Your body weight wasn’t known, so there are no numbers for this exercise.</string>
 
+    <string name="body_weight_not_found">Your body weight wasn’t found in Health Connect, so there are no numbers for this exercise.</string>
+
+    <!-- Health Connect -->
+    <string name="in_health_connect">Saved to Health Connect</string>
+    <string name="not_in_health_connect">Not in Health Connect</string>
+    <string name="health_connect_settings">Check access</string>
+    <string name="health_connect_needs_update">Health Connect needs an update</string>
+    <string name="health_connect_update">Update</string>
+    <string name="privacy_title">Your health data</string>
+    <string name="privacy_weight">Liftnotch reads your latest body weight from Health Connect, to calculate the volume of exercises like pull-ups.</string>
+    <string name="privacy_workouts">It saves your finished workouts to Health Connect, next to your other activity.</string>
+    <string name="privacy_storage">Your workouts are stored on this phone, and in your Android backup if you have one. Liftnotch has no account and no server, and doesn’t send your data to anyone.</string>
+
     <!-- Loads -->
     <string name="kilograms">%s kg</string>
     <string name="bodyweight_plus">Bodyweight + %s</string>

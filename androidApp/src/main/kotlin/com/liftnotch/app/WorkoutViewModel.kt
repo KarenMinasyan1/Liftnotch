@@ -9,12 +9,14 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /** Connects the shared workout code to Compose. The rules live in the shared module; this only passes things along. */
 class WorkoutViewModel(application: Application) : AndroidViewModel(application) {
     private val app = application as LiftnotchApplication
     private val workout = app.activeWorkout
     private val restTimer = app.restTimer
+    private val healthStore = app.healthStore
 
     val state: StateFlow<WorkoutState> = workout.state
     val restSeconds: StateFlow<Int> = restTimer.remainingSeconds
@@ -27,13 +29,28 @@ class WorkoutViewModel(application: Application) : AndroidViewModel(application)
     val exercises: StateFlow<List<Exercise>> =
         app.repository.exercises().stateIn(viewModelScope, whileVisible, ExerciseCatalog.exercises)
 
+    private val _healthAvailability = MutableStateFlow(HealthAvailability.Unavailable)
+    val healthAvailability: StateFlow<HealthAvailability> = _healthAvailability.asStateFlow()
+
     private val _errorMessage = MutableStateFlow<Int?>(null)
 
     /** A string resource. */
     val errorMessage: StateFlow<Int?> = _errorMessage.asStateFlow()
 
+    /** The user may have changed something in Health Connect while the app was in the background. */
+    fun onResume() {
+        viewModelScope.launch { _healthAvailability.value = healthStore.availability() }
+        app.exportPending()
+    }
+
+    suspend fun needsHealthPermission(): Boolean =
+        healthStore.availability() == HealthAvailability.Available && !healthStore.hasAllPermissions()
+
     fun start() {
-        showErrorUnless(workout.start(bodyWeightKg = null), R.string.error_start)
+        viewModelScope.launch {
+            val bodyWeightKg = healthStore.latestBodyWeightOrNull()
+            showErrorUnless(workout.start(bodyWeightKg), R.string.error_start)
+        }
     }
 
     /** Returns true if the set was logged. */
@@ -65,7 +82,10 @@ class WorkoutViewModel(application: Application) : AndroidViewModel(application)
 
     fun finish() {
         val finished = workout.finish()
-        if (finished) restTimer.stop()
+        if (finished) {
+            restTimer.stop()
+            app.exportPending()
+        }
         showErrorUnless(finished, R.string.error_finish)
     }
 

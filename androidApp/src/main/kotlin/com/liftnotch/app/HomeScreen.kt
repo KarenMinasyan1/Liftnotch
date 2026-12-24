@@ -52,7 +52,12 @@ import androidx.compose.ui.unit.dp
 
 /** Past workouts, the details of the one that was tapped, and the button to start a new one. */
 @Composable
-fun HomeScreen(history: List<SavedWorkout>, onStart: () -> Unit, snackbarHost: @Composable () -> Unit) {
+fun HomeScreen(
+    history: List<SavedWorkout>,
+    healthAvailability: HealthAvailability,
+    onStart: () -> Unit,
+    snackbarHost: @Composable () -> Unit,
+) {
     var openWorkoutId by rememberSaveable { mutableStateOf<Long?>(null) }
     val listState = rememberLazyListState()
 
@@ -62,7 +67,7 @@ fun HomeScreen(history: List<SavedWorkout>, onStart: () -> Unit, snackbarHost: @
         if (workout == null) {
             WorkoutList(history, listState, onOpen = { openWorkoutId = it.id }, onStart, snackbarHost)
         } else {
-            WorkoutDetailScreen(workout, history, onBack = { openWorkoutId = null })
+            WorkoutDetailScreen(workout, history, healthAvailability, onBack = { openWorkoutId = null })
         }
     }
 }

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -22,11 +23,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -36,7 +39,12 @@ import kotlin.math.round
 
 /** Shown right after finishing a workout. */
 @Composable
-fun SummaryScreen(workout: SavedWorkout, history: List<SavedWorkout>, onDone: () -> Unit) {
+fun SummaryScreen(
+    workout: SavedWorkout,
+    history: List<SavedWorkout>,
+    healthAvailability: HealthAvailability,
+    onDone: () -> Unit,
+) {
     BackHandler(onBack = onDone)
 
     Scaffold(
@@ -50,7 +58,7 @@ fun SummaryScreen(workout: SavedWorkout, history: List<SavedWorkout>, onDone: ()
             }
         },
     ) { padding ->
-        ResultsColumn(workout, history, Modifier.padding(padding)) {
+        ResultsColumn(workout, history, healthAvailability, Modifier.padding(padding)) {
             Spacer(Modifier.height(24.dp))
             Box(
                 contentAlignment = Alignment.Center,
@@ -77,7 +85,12 @@ fun SummaryScreen(workout: SavedWorkout, history: List<SavedWorkout>, onDone: ()
 /** A finished workout from the history. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WorkoutDetailScreen(workout: SavedWorkout, history: List<SavedWorkout>, onBack: () -> Unit) {
+fun WorkoutDetailScreen(
+    workout: SavedWorkout,
+    history: List<SavedWorkout>,
+    healthAvailability: HealthAvailability,
+    onBack: () -> Unit,
+) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -88,7 +101,7 @@ fun WorkoutDetailScreen(workout: SavedWorkout, history: List<SavedWorkout>, onBa
             )
         },
     ) { padding ->
-        ResultsColumn(workout, history, Modifier.padding(padding))
+        ResultsColumn(workout, history, healthAvailability, Modifier.padding(padding))
     }
 }
 
@@ -97,6 +110,7 @@ fun WorkoutDetailScreen(workout: SavedWorkout, history: List<SavedWorkout>, onBa
 private fun ResultsColumn(
     workout: SavedWorkout,
     history: List<SavedWorkout>,
+    healthAvailability: HealthAvailability,
     modifier: Modifier,
     header: @Composable () -> Unit = {},
 ) {
@@ -122,12 +136,17 @@ private fun ResultsColumn(
                 )
             }
         }
-        summary.exercises.forEach { ExerciseResults(it) }
+        summary.exercises.forEach { ExerciseResults(it, healthAvailability) }
+        HealthStatus(
+            // The history is updated when the export finishes, while the workout itself stays as it was
+            isExported = history.firstOrNull { it.id == workout.id }?.isExported ?: workout.isExported,
+            availability = healthAvailability,
+        )
     }
 }
 
 @Composable
-private fun ExerciseResults(item: ExerciseSummary) {
+private fun ExerciseResults(item: ExerciseSummary, healthAvailability: HealthAvailability) {
     SectionCard(Modifier.contentWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -136,7 +155,10 @@ private fun ExerciseResults(item: ExerciseSummary) {
             }
             when (val records = item.records) {
                 null -> Text(
-                    stringResource(R.string.body_weight_unknown),
+                    stringResource(
+                        if (healthAvailability == HealthAvailability.Available) R.string.body_weight_not_found
+                        else R.string.body_weight_unknown
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -152,6 +174,42 @@ private fun ExerciseResults(item: ExerciseSummary) {
             }
             item.volumeChangeKg?.let { VolumeChange(it) }
         }
+    }
+}
+
+/** Whether the workout is in Health Connect, and what to do if it isn't. Hidden on phones without Health Connect. */
+@Composable
+private fun HealthStatus(isExported: Boolean, availability: HealthAvailability) {
+    val context = LocalContext.current
+    val healthStore = (context.applicationContext as LiftnotchApplication).healthStore
+
+    when {
+        isExported -> HealthStatusRow(stringResource(R.string.in_health_connect), showIcon = true)
+        availability == HealthAvailability.Available -> HealthStatusRow(stringResource(R.string.not_in_health_connect)) {
+            TextButton(onClick = { context.startActivity(healthStore.settingsIntent()) }) {
+                Text(stringResource(R.string.health_connect_settings))
+            }
+        }
+        availability == HealthAvailability.NeedsUpdate ->
+            HealthStatusRow(stringResource(R.string.health_connect_needs_update)) {
+                TextButton(onClick = { context.startActivity(healthStore.updateIntent()) }) {
+                    Text(stringResource(R.string.health_connect_update))
+                }
+            }
+    }
+}
+
+@Composable
+private fun HealthStatusRow(text: String, showIcon: Boolean = false, action: @Composable () -> Unit = {}) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.heightIn(min = 48.dp),
+    ) {
+        val color = MaterialTheme.colorScheme.onSurfaceVariant
+        if (showIcon) Icon(painterResource(R.drawable.ic_favorite), null, Modifier.size(18.dp), color)
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = color)
+        action()
     }
 }
 
