@@ -39,6 +39,7 @@ kotlin {
         commonMain.dependencies {
             // api, because StateFlow is part of what the apps see
             api(libs.coroutines.core)
+            implementation(libs.sqldelight.coroutines)
         }
         androidMain.dependencies {
             implementation(libs.sqldelight.android)

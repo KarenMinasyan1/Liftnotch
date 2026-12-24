@@ -1,11 +1,18 @@
 package com.liftnotch.app
 
 import com.liftnotch.app.db.LiftnotchDatabase
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 class WorkoutRepositoryTest {
@@ -67,6 +74,34 @@ class WorkoutRepositoryTest {
         assertNull(repository.unfinishedWorkout())
         val setsLeft = LiftnotchDatabase(driver).workoutSetQueries.forWorkout(id).executeAsList()
         assertEquals(emptyList(), setsLeft)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun historyUpdatesWhenAWorkoutIsFinished() = runTest {
+        val dispatcher = UnconfinedTestDispatcher(testScheduler)
+        val repository = WorkoutRepository(driver, dispatcher)
+        val seen = mutableListOf<List<SavedWorkout>>()
+        backgroundScope.launch(dispatcher) { repository.history().collect { seen += it } }
+        assertEquals(emptyList(), seen.last())
+
+        val id = repository.startWorkout(startedAt = monday, bodyWeightKg = 80.0)
+        repository.addSet(id, benchSet)
+        assertEquals(emptyList(), seen.last(), "an unfinished workout isn't history")
+
+        repository.finishWorkout(id, finishedAt = monday + 50.minutes)
+        assertEquals(listOf(SavedWorkout(id, monday, monday + 50.minutes, 80.0, listOf(benchSet))), seen.last())
+    }
+
+    @Test
+    fun historyHasTheNewestWorkoutFirst() = runTest {
+        for (day in 0..2) {
+            val id = repository.startWorkout(startedAt = monday + day.days, bodyWeightKg = null)
+            repeat(day + 1) { repository.addSet(id, benchSet) }
+            repository.finishWorkout(id, finishedAt = monday + day.days)
+        }
+
+        assertEquals(listOf(3, 2, 1), repository.history().first().map { it.sets.size })
     }
 
     @Test

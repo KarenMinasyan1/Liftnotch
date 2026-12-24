@@ -55,7 +55,7 @@ class ActiveWorkout internal constructor(
 
         return save {
             val id = repository.startWorkout(startedAt, bodyWeightKg)
-            WorkoutState.InProgress(SavedWorkout(id, startedAt, bodyWeightKg, sets = emptyList()))
+            WorkoutState.InProgress(SavedWorkout(id, startedAt, bodyWeightKg = bodyWeightKg, sets = emptyList()))
         }
     }
 
@@ -88,8 +88,9 @@ class ActiveWorkout internal constructor(
         if (workout.sets.isEmpty()) return discard()
 
         return save {
-            repository.finishWorkout(workout.id, finishedAt = clock.now())
-            WorkoutState.Finished(workout)
+            val finishedAt = clock.now()
+            repository.finishWorkout(workout.id, finishedAt)
+            WorkoutState.Finished(workout.copy(finishedAt = finishedAt))
         }
     }
 

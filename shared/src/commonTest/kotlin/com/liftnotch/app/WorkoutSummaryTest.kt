@@ -2,6 +2,7 @@ package com.liftnotch.app
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 
@@ -23,7 +24,7 @@ class WorkoutSummaryTest {
             LoggedSet(pullUp, pullUps),
             LoggedSet(benchPress, bench),
             LoggedSet(pullUp, weightedPullUps),
-        ).summary()
+        ).summary(history = emptyList())
 
         assertEquals(
             WorkoutSummary(
@@ -49,9 +50,37 @@ class WorkoutSummaryTest {
     fun hasNoRecordsWhenBodyWeightIsUnknown() {
         val pullUps = WorkoutSet(Load.Bodyweight(bodyWeightKg = null), reps = 10)
 
-        val summary = workout(LoggedSet(pullUp, pullUps)).summary()
+        val summary = workout(LoggedSet(pullUp, pullUps)).summary(history = emptyList())
 
         assertEquals(WorkoutSummary(0.0, listOf(ExerciseSummary(pullUp, listOf(pullUps), records = null))), summary)
+    }
+
+    @Test
+    fun comparesVolumeWithLastTime() {
+        val lastWeek = SavedWorkout(
+            id = 7, startedAt = Instant.fromEpochSeconds(-100), bodyWeightKg = null,
+            sets = listOf(LoggedSet(benchPress, WorkoutSet(Load.Weighted(60.0), reps = 8))),
+        )
+
+        val summary = workout(
+            LoggedSet(benchPress, WorkoutSet(Load.Weighted(60.0), reps = 10)),
+            LoggedSet(pullUp, WorkoutSet(Load.Bodyweight(bodyWeightKg = 80.0), reps = 5)),
+        ).summary(history = listOf(lastWeek))
+
+        assertEquals(listOf(120.0, null), summary.exercises.map { it.volumeChangeKg })
+    }
+
+    @Test
+    fun doesNotCompareVolumeWhenABodyWeightIsUnknown() {
+        val lastWeek = SavedWorkout(
+            id = 7, startedAt = Instant.fromEpochSeconds(-100), bodyWeightKg = null,
+            sets = listOf(LoggedSet(pullUp, WorkoutSet(Load.Bodyweight(bodyWeightKg = null), reps = 8))),
+        )
+
+        val summary = workout(LoggedSet(pullUp, WorkoutSet(Load.Bodyweight(bodyWeightKg = 80.0), reps = 5)))
+            .summary(history = listOf(lastWeek))
+
+        assertNull(summary.exercises.single().volumeChangeKg)
     }
 
     @Test

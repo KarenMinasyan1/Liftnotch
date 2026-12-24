@@ -13,11 +13,11 @@ In development. The iOS app can log a workout from start to finish. The Android 
 - Volume, estimated one-rep max and personal records
 - Workout session (start, log sets, finish) and rest timer
 - On-device storage: every set is saved when logged, and an unfinished workout resumes after a restart
-- iOS workout screens in SwiftUI
+- Workout history, with "last time" values while logging and a comparison afterwards
+- iOS app in SwiftUI
 - Shared tests that run on both platforms
 
 **Planned**
-- Workout history
 - Android workout screens in Compose
 - Apple Health and Health Connect export
 

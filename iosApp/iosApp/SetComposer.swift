@@ -16,10 +16,14 @@ struct SetComposer: View {
         self.model = model
         self.workout = workout
         let exercise = workout.sets.last?.exercise ?? ExerciseCatalog.shared.exercises[0]
-        let suggestion = workout.suggestedSet(exercise: exercise)
+        let suggestion = workout.suggestedSet(exercise: exercise, history: model.history)
         _exercise = State(initialValue: exercise)
         _weightText = State(initialValue: NumberField.format(suggestion.weightKg))
         _repsText = State(initialValue: suggestion.reps.formatted())
+    }
+
+    private var lastTime: [WorkoutSet] {
+        workout.lastTime(exercise: exercise, history: model.history)
     }
 
     var body: some View {
@@ -31,7 +35,15 @@ struct SetComposer: View {
 
             Button { isChoosingExercise = true } label: {
                 HStack {
-                    Text(exercise.name).font(.headline)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(exercise.name).font(.headline)
+                        if !lastTime.isEmpty {
+                            Text("Last time: \(lastTime.shortText)")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                                .multilineTextAlignment(.leading)
+                        }
+                    }
                     Spacer()
                     Group {
                         Text("Change").font(.subheadline)
@@ -73,6 +85,10 @@ struct SetComposer: View {
                 Button("Done") { focusedField = nil }
             }
         }
+        .onChange(of: model.history.count) {
+            // After a restart the history arrives a moment later than the workout
+            if workout.sets.isEmpty { choose(exercise) }
+        }
         .sheet(isPresented: $isChoosingExercise) {
             ExercisePicker(selected: exercise, onSelect: choose)
         }
@@ -80,7 +96,7 @@ struct SetComposer: View {
 
     private func choose(_ newExercise: Exercise) {
         exercise = newExercise
-        let suggestion = workout.suggestedSet(exercise: newExercise)
+        let suggestion = workout.suggestedSet(exercise: newExercise, history: model.history)
         weightText = NumberField.format(suggestion.weightKg)
         repsText = suggestion.reps.formatted()
     }

@@ -4,7 +4,7 @@ import SwiftUI
 @main
 struct iOSApp: App {
     @State private var model = WorkoutModel(
-        workout: ActiveWorkout(repository: createWorkoutRepository()),
+        repository: createWorkoutRepository(),
         restTimer: RestTimer(),
         healthStore: PreviewHealthStore()
     )

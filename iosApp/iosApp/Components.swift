@@ -33,16 +33,7 @@ extension View {
     }
 }
 
-/// A row of numbers, such as time, volume and sets.
-struct StatsRow<Content: View>: View {
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 12) { content }
-            .card()
-    }
-}
-
+/// A number with a small title above it.
 struct Stat<Value: View>: View {
     let title: LocalizedStringKey
     @ViewBuilder let value: Value
@@ -59,11 +50,5 @@ struct Stat<Value: View>: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
-    }
-}
-
-extension Double {
-    var kilogramsText: String {
-        "\(formatted(.number.precision(.fractionLength(0...1)))) kg"
     }
 }

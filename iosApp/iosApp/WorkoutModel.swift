@@ -11,20 +11,24 @@ final class WorkoutModel {
 
     private(set) var state: any WorkoutState
     private(set) var restSeconds = 0
+    /// Finished workouts, newest first.
+    private(set) var history: [SavedWorkout] = []
     var errorMessage: String?
 
+    private let repository: WorkoutRepository
     private let workout: ActiveWorkout
     private let restTimer: RestTimer
     private let healthStore: any HealthStore
 
-    init(workout: ActiveWorkout, restTimer: RestTimer, healthStore: any HealthStore) {
-        self.workout = workout
+    init(repository: WorkoutRepository, restTimer: RestTimer, healthStore: any HealthStore) {
+        self.repository = repository
+        workout = ActiveWorkout(repository: repository)
         self.restTimer = restTimer
         self.healthStore = healthStore
         state = workout.state.value
     }
 
-    // A StateFlow never ends, so these run until the view's task is cancelled.
+    // These flows never end, so the loops run until the view's task is cancelled.
 
     func observeWorkout() async {
         for await state in workout.state {
@@ -35,6 +39,12 @@ final class WorkoutModel {
     func observeRest() async {
         for await seconds in restTimer.remainingSeconds {
             restSeconds = seconds.intValue
+        }
+    }
+
+    func observeHistory() async {
+        for await history in repository.history() {
+            self.history = history
         }
     }
 

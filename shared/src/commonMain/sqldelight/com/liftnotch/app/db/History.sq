@@ -1,0 +1,17 @@
+-- One row per set. Newest workout first, sets in the order they were logged.
+finishedSets:
+SELECT
+    workout.id AS workout_id,
+    workout.started_at,
+    workout.finished_at,
+    workout.body_weight_kg AS workout_body_weight_kg,
+    exercise.name,
+    exercise.is_bodyweight,
+    workout_set.weight_kg,
+    workout_set.body_weight_kg,
+    workout_set.reps
+FROM workout
+JOIN workout_set ON workout_set.workout_id = workout.id
+JOIN exercise ON exercise.id = workout_set.exercise_id
+WHERE workout.finished_at IS NOT NULL
+ORDER BY workout.started_at DESC, workout.id DESC, workout_set.id;

@@ -10,6 +10,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 class ActiveWorkoutTest {
@@ -17,6 +18,7 @@ class ActiveWorkoutTest {
     private val benchPress = Exercise(name = "Bench press", isBodyweight = false)
     private val pullUp = Exercise(name = "Pull-up", isBodyweight = true)
     private val monday = Instant.parse("2026-12-21T18:00:00Z")
+    private var now = monday
 
     private val driver = createTestDriver()
     private val repository = WorkoutRepository(driver)
@@ -26,7 +28,7 @@ class ActiveWorkoutTest {
     private fun openApp() = ActiveWorkout(
         repository = repository,
         clock = object : Clock {
-            override fun now() = monday
+            override fun now() = this@ActiveWorkoutTest.now
         },
     )
 
@@ -191,9 +193,12 @@ class ActiveWorkoutTest {
         workout.start(bodyWeightKg = null)
         workout.logSet(benchPress, weightKg = 60.0, reps = 8)
 
+        now = monday + 50.minutes
         workout.finish()
 
-        assertEquals(1, assertIs<WorkoutState.Finished>(workout.state.value).workout.sets.size)
+        val finished = assertIs<WorkoutState.Finished>(workout.state.value).workout
+        assertEquals(1, finished.sets.size)
+        assertEquals(50 * 60, finished.durationSeconds)
     }
 
     @Test

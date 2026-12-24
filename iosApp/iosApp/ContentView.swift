@@ -8,15 +8,16 @@ struct ContentView: View {
         NavigationStack {
             switch onEnum(of: model.state) {
             case .idle:
-                StartView(model: model)
+                HomeView(model: model)
             case .inProgress(let state):
                 WorkoutView(model: model, workout: state.workout)
             case .finished(let state):
-                SummaryView(workout: state.workout, onDone: model.closeSummary)
+                SummaryView(workout: state.workout, history: model.history, onDone: model.closeSummary)
             }
         }
         .task { await model.observeWorkout() }
         .task { await model.observeRest() }
+        .task { await model.observeHistory() }
         .alert(
             "That didn't work",
             isPresented: Binding(

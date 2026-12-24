@@ -9,27 +9,18 @@ struct WorkoutView: View {
     @State private var isConfirmingDiscard = false
 
     var body: some View {
-        let summary = workout.summary()
+        let summary = workout.summary(history: model.history)
 
         ScrollViewReader { scroll in
             ScrollView {
                 VStack(spacing: 12) {
-                    StatsRow {
-                        Stat(title: "Time") { Text(workout.startDate, style: .timer) }
-                        Stat(title: "Volume") {
-                            Text(summary.totalVolumeKg.kilogramsText).contentTransition(.numericText())
-                        }
-                        Stat(title: "Sets") {
-                            Text(workout.sets.count, format: .number).contentTransition(.numericText())
-                        }
-                    }
                     if summary.exercises.isEmpty {
                         ContentUnavailableView(
                             "No sets yet",
                             systemImage: "list.bullet.clipboard",
                             description: Text("Choose an exercise below and log your first set.")
                         )
-                        .padding(.top, 24)
+                        .padding(.top, 48)
                     }
                     ForEach(summary.exercises, id: \.exercise.name) { item in
                         ExerciseCard(item: item).id(item.exercise.name)
@@ -96,22 +87,5 @@ private struct ExerciseCard: View {
             }
         }
         .card()
-    }
-}
-
-extension SavedWorkout {
-    var startDate: Date {
-        Date(timeIntervalSince1970: Double(startedAt.toEpochMilliseconds()) / 1000)
-    }
-}
-
-extension WorkoutSet {
-    var loadText: String {
-        switch onEnum(of: load) {
-        case .weighted(let load):
-            load.weightKg.kilogramsText
-        case .bodyweight(let load):
-            load.addedKg > 0 ? "Bodyweight + \(load.addedKg.kilogramsText)" : "Bodyweight"
-        }
     }
 }

@@ -1,18 +1,35 @@
 package com.liftnotch.app
 
+import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToList
 import app.cash.sqldelight.db.SqlDriver
+import com.liftnotch.app.db.FinishedSets
 import com.liftnotch.app.db.LiftnotchDatabase
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlin.time.Instant
 
 data class SavedWorkout(
     val id: Long,
     val startedAt: Instant,
+    /** Null while the workout is in progress. */
+    val finishedAt: Instant? = null,
     val bodyWeightKg: Double?,
     val sets: List<LoggedSet>,
 )
 
+val SavedWorkout.durationSeconds: Long?
+    get() = finishedAt?.let { (it - startedAt).inWholeSeconds }
+
 /** The only way to reach the database. */
-class WorkoutRepository internal constructor(driver: SqlDriver) {
+class WorkoutRepository internal constructor(
+    driver: SqlDriver,
+    /** Reading the history can take a while, so it doesn't happen on the main thread. */
+    private val readDispatcher: CoroutineDispatcher = Dispatchers.Default,
+) {
     private val database = LiftnotchDatabase(driver)
 
     /** Returns the new workout's id. Fails if another workout is still unfinished. */
@@ -64,9 +81,36 @@ class WorkoutRepository internal constructor(driver: SqlDriver) {
         )
     }
 
+    /** Finished workouts, newest first. Emits a new list whenever the database changes. */
+    fun history(): Flow<List<SavedWorkout>> =
+        database.historyQueries.finishedSets()
+            .asFlow()
+            .mapToList(readDispatcher)
+            .map { rows -> rows.groupBy { it.workout_id }.values.map(::toWorkout) }
+            .flowOn(readDispatcher)
+
+    private fun toWorkout(rows: List<FinishedSets>): SavedWorkout {
+        val workout = rows.first()
+        return SavedWorkout(
+            id = workout.workout_id,
+            startedAt = Instant.fromEpochMilliseconds(workout.started_at),
+            finishedAt = Instant.fromEpochMilliseconds(workout.finished_at),
+            bodyWeightKg = workout.workout_body_weight_kg,
+            sets = rows.map { toLoggedSet(it.name, it.is_bodyweight, it.weight_kg, it.body_weight_kg, it.reps) },
+        )
+    }
+
     private fun setsOf(workoutId: Long): List<LoggedSet> =
-        database.workoutSetQueries.forWorkout(workoutId) { name, isBodyweight, weightKg, bodyWeightKg, reps ->
-            val load = if (isBodyweight) Load.Bodyweight(bodyWeightKg, addedKg = weightKg) else Load.Weighted(weightKg)
-            LoggedSet(Exercise(name, isBodyweight), WorkoutSet(load, reps.toInt()))
-        }.executeAsList()
+        database.workoutSetQueries.forWorkout(workoutId, ::toLoggedSet).executeAsList()
+
+    private fun toLoggedSet(
+        name: String,
+        isBodyweight: Boolean,
+        weightKg: Double,
+        bodyWeightKg: Double?,
+        reps: Long,
+    ): LoggedSet {
+        val load = if (isBodyweight) Load.Bodyweight(bodyWeightKg, addedKg = weightKg) else Load.Weighted(weightKg)
+        return LoggedSet(Exercise(name, isBodyweight), WorkoutSet(load, reps.toInt()))
+    }
 }
