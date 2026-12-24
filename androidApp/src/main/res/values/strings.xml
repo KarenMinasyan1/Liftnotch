@@ -1,3 +1,98 @@
 <resources>
     <string name="app_name">Liftnotch</string>
+
+    <!-- Home -->
+    <string name="workouts">Workouts</string>
+    <string name="welcome_title">Lift a notch more</string>
+    <string name="welcome_text">Log every set in a couple of taps, and see what you lifted last time.</string>
+    <string name="start_workout">Start workout</string>
+    <!-- Duration and number of sets, for example "52 min · 9 sets" -->
+    <string name="duration_and_sets">%1$s · %2$s</string>
+    <plurals name="sets">
+        <item quantity="one">%d set</item>
+        <item quantity="other">%d sets</item>
+    </plurals>
+    <plurals name="reps">
+        <item quantity="one">%d rep</item>
+        <item quantity="other">%d reps</item>
+    </plurals>
+
+    <!-- Workout -->
+    <string name="workout">Workout</string>
+    <string name="no_sets_title">No sets yet</string>
+    <string name="no_sets_text">Choose an exercise below and log your first set.</string>
+    <string name="finish">Finish</string>
+    <string name="finish_title">Finish this workout?</string>
+    <string name="finish_workout">Finish workout</string>
+    <string name="discard">Discard</string>
+    <string name="discard_title">Discard this workout?</string>
+    <string name="discard_text">Its sets will be deleted.</string>
+    <string name="discard_workout">Discard workout</string>
+    <string name="remove_set">Remove set</string>
+    <string name="remove_set_number">Remove set %d</string>
+    <string name="remove_set_title">Remove this set?</string>
+    <!-- Exercise, load and reps, for example "Bench press, 60 kg × 8" -->
+    <string name="remove_set_text">%1$s, %2$s × %3$d</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Logging a set -->
+    <string name="rest">Rest</string>
+    <string name="skip">Skip</string>
+    <string name="last_time">Last time: %s</string>
+    <string name="change">Change</string>
+    <string name="weight_kg">Weight (kg)</string>
+    <string name="added_weight_kg">Added weight (kg)</string>
+    <string name="reps_label">Reps</string>
+    <string name="increase">Increase: %s</string>
+    <string name="decrease">Decrease: %s</string>
+    <string name="log_set">Log set</string>
+
+    <!-- Exercises -->
+    <string name="exercises">Exercises</string>
+    <string name="search_exercises">Search exercises</string>
+    <string name="weights">Weights</string>
+    <string name="bodyweight">Bodyweight</string>
+    <string name="no_exercise_found">No exercise found</string>
+    <string name="add_exercise">Add exercise</string>
+    <string name="add_exercise_named">Add “%s”</string>
+    <string name="new_exercise">New exercise</string>
+    <string name="exercise_name">Name</string>
+    <string name="bodyweight_exercise">Bodyweight exercise</string>
+    <string name="bodyweight_exercise_text">For exercises like pull-ups, where you lift your own body.</string>
+    <string name="add">Add</string>
+    <string name="back">Back</string>
+    <string name="error_missing_name">Enter a name.</string>
+    <string name="error_exercise_exists">“%s” is already in your list.</string>
+    <string name="error_exercise_not_saved">The exercise couldn’t be saved. Please try again.</string>
+
+    <!-- Results -->
+    <string name="workout_complete">Workout complete</string>
+    <string name="done">Done</string>
+    <string name="duration">Duration</string>
+    <string name="sets_label">Sets</string>
+    <string name="volume">Volume</string>
+    <string name="unknown">–</string>
+    <string name="heaviest">Heaviest</string>
+    <string name="could_lift_once">Could lift once</string>
+    <string name="about">About %s</string>
+    <string name="same_volume">Same volume as last time</string>
+    <string name="more_volume">%s more volume than last time</string>
+    <string name="less_volume">%s less volume than last time</string>
+    <string name="body_weight_unknown">Your body weight wasn’t known, so there are no numbers for this exercise.</string>
+
+    <!-- Loads -->
+    <string name="kilograms">%s kg</string>
+    <string name="bodyweight_plus">Bodyweight + %s</string>
+    <!-- Load and reps of sets in a row, for example "60 kg × 8, 8, 7" -->
+    <string name="set_group">%1$s × %2$s</string>
+
+    <!-- Errors -->
+    <string name="error_start">The workout couldn’t be started. Please try again.</string>
+    <string name="error_reps">Enter at least 1 rep.</string>
+    <string name="error_weight">Enter a weight of 0 kg or more.</string>
+    <string name="error_set_not_saved">The set couldn’t be saved. Please try again.</string>
+    <string name="error_no_workout">Start a workout first.</string>
+    <string name="error_set_not_removed">The set couldn’t be removed. Please try again.</string>
+    <string name="error_finish">The workout couldn’t be finished. Please try again.</string>
+    <string name="error_discard">The workout couldn’t be discarded. Please try again.</string>
 </resources>

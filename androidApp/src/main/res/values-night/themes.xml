@@ -1,0 +1,6 @@
+<resources>
+    <!-- What is visible until Compose draws the first frame. The colors match Theme.kt. -->
+    <style name="Theme.Liftnotch" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/background</item>
+    </style>
+</resources>
