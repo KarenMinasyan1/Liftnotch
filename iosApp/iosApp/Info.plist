@@ -4,5 +4,7 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Your body weight is used to calculate the volume of exercises like pull-ups.</string>
 </dict>
 </plist>

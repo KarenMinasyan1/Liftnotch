@@ -6,7 +6,7 @@ struct iOSApp: App {
     @State private var model = WorkoutModel(
         repository: createWorkoutRepository(),
         restTimer: RestTimer(),
-        healthStore: PreviewHealthStore()
+        healthStore: HealthKitStore()
     )
 
     var body: some Scene {

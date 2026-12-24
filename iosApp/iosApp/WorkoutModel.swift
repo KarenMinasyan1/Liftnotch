@@ -18,9 +18,9 @@ final class WorkoutModel {
     private let repository: WorkoutRepository
     private let workout: ActiveWorkout
     private let restTimer: RestTimer
-    private let healthStore: any HealthStore
+    private let healthStore: HealthKitStore
 
-    init(repository: WorkoutRepository, restTimer: RestTimer, healthStore: any HealthStore) {
+    init(repository: WorkoutRepository, restTimer: RestTimer, healthStore: HealthKitStore) {
         self.repository = repository
         workout = ActiveWorkout(repository: repository)
         self.restTimer = restTimer
@@ -49,6 +49,7 @@ final class WorkoutModel {
     }
 
     func start() async {
+        await healthStore.requestPermission()
         let bodyWeightKg = try? await healthStore.latestBodyWeightOrNull()
         if !workout.start(bodyWeightKg: bodyWeightKg) {
             errorMessage = "The workout couldn't be started. Please try again."
